@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrial Inspection</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#inspection"><span class="brand-mark" aria-hidden="true"></span>Industrial Inspection</a>
+    <nav aria-label="Dashboard sections">
+      <a href="#inspection">Inspection</a><a href="#performance">Performance</a><a href="#evidence">Model evidence</a>
+    </nav>
+    <span class="local-status"><i aria-hidden="true"></i>Local workspace</span>
+  </div>
+</header>
+<main>
+  <section id="inspection" aria-labelledby="workspace-title">
+    <div class="section-heading">
+      <div><h1 id="workspace-title">Inspection workspace</h1><p>PatchCore 512 · Single-image inspection and dataset replay</p></div>
+      <div id="session-state" class="session-bar" aria-live="polite"><span id="state" class="state">Connecting</span><span id="progress"></span></div>
+    </div>
+    <div class="controls card">
+      <div class="inputs">
+        <label>Category<select id="category" disabled></select></label>
+        <label>Source<select id="source" disabled>
+          <option value="demo">Demo samples</option><option value="test">Historical evaluation set</option><option value="upload">Local image</option>
+        </select></label>
+        <label id="sample-label">Sample<select id="sample" disabled></select></label>
+        <label id="file-label" hidden>Image file<input id="file" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,image/png,image/jpeg,image/bmp,image/tiff" disabled></label>
+        <label id="fps-label">Replay rate (FPS)<input id="fps" type="number" min="0.1" max="30" step="0.1" value="5" disabled></label>
+      </div>
+      <div class="control-footer">
+        <div class="toggles">
+          <label class="check"><input id="quality-enabled" type="checkbox" disabled>Quality diagnostics</label>
+          <label id="evaluation-label" class="check"><input id="evaluation" type="checkbox" disabled>Evaluation annotations</label>
+        </div>
+        <div class="actions">
+          <button id="inspect" class="primary" disabled>Inspect image</button>
+          <button id="start" disabled>Start replay</button>
+          <button id="pause" disabled>Pause</button>
+          <button id="resume" disabled>Resume</button>
+          <button id="step" disabled>Next frame</button>
+          <button id="stop" class="stop" disabled>Stop</button>
+        </div>
+      </div>
+      <p id="operation" class="control-note">Waiting for local server</p>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="inspection-grid">
+      <section class="card visualization" aria-labelledby="visual-title">
+        <div class="card-header visual-controls">
+          <div><h2 id="visual-title">Defect visualization</h2><p id="visual-source">Select an image to inspect.</p></div>
+          <div class="view-options">
+            <label>View<select id="view-mode"><option value="all">All views</option><option value="original">Aligned RGB</option><option id="native-option" value="native" disabled>Original resolution</option><option value="heatmap">Heatmap</option><option value="mask">Binary mask</option><option value="overlay">Overlay</option><option id="truth-option" value="truth" hidden disabled>Ground truth</option><option id="error-map-option" value="error-map" hidden disabled>Pixel error map</option></select></label>
+            <label class="opacity">Overlay opacity <output id="opacity-value" for="opacity">40%</output>
+              <input id="opacity" type="range" min="0" max="100" step="1" value="40"></label>
+          </div>
+        </div>
+        <div id="image-grid" class="image-grid">
+          <figure data-view="original"><figcaption>Original image<small>RGB aligned to the 256 × 256 grid</small></figcaption><div class="image-box"><img id="original" alt="Original sample in evaluation coordinates" hidden><span>Awaiting inspection</span></div></figure>
+          <figure data-view="heatmap"><figcaption>Anomaly heatmap<small>Fixed scale, 0 to 2 × pixel cutoff</small></figcaption><div class="image-box"><img id="heatmap" alt="Continuous anomaly scores in Inferno colors" hidden><span>Awaiting inspection</span></div><div class="heat-scale" aria-label="Continuous anomaly score legend"><span>0</span><span>Cutoff</span><span>2 × cutoff</span></div></figure>
+          <figure data-view="overlay"><figcaption>Inspection overlay<small>Exact support, inward edge</small></figcaption><div class="image-box"><canvas id="overlay" width="256" height="256" role="img" aria-label="Original sample with the exact predicted anomaly mask" hidden></canvas><span>Awaiting inspection</span></div></figure>
+          <figure data-view="mask"><figcaption>Binary anomaly mask<small>White pixels exceed the frozen cutoff</small></figcaption><div class="image-box"><img id="mask" alt="Exact thresholded mask, white indicates positive pixels" hidden><span>Awaiting inspection</span></div></figure>
+          <figure id="truth-panel" data-view="truth" hidden><figcaption>Ground truth<small>Historical evaluation annotation</small></figcaption><div class="image-box"><img id="truth" alt="Frozen dataset defect annotation" hidden><span id="truth-message">No annotation</span></div></figure>
+          <figure data-view="native" hidden><figcaption>Original-resolution RGB<small id="native-resolution">—</small></figcaption><div class="image-box native-box"><img id="native" alt="Source image at its original resolution" hidden><span>Loading source image</span></div></figure>
+          <figure data-view="error-map" hidden><figcaption>Pixel error map<small>Exact comparison on the 256 × 256 grid</small></figcaption><div class="image-box"><img id="error-map" alt="Pixels classified as true positive, false positive, false negative or true negative" hidden><span>Loading error map</span></div>
+            <ul class="error-legend"><li class="tp">True positive</li><li class="fp">False positive</li><li class="fn">False negative</li><li class="tn">True negative</li></ul>
+          </figure>
+        </div>
+        <p class="panel-note">Color uses twice the category cutoff as its maximum. The cutoff is the midpoint. Cross-category colors use different numeric scales.</p>
+        <section id="image-evaluation" class="image-evaluation" aria-labelledby="image-evaluation-title" hidden>
+          <h3 id="image-evaluation-title">Per-image evaluation</h3>
+          <p class="panel-note">Predicted mask versus ground truth on this image’s 256 × 256 evaluation grid. N/A indicates a zero denominator.</p>
+          <dl class="evaluation-values">
+            <div><dt>Pixel IoU</dt><dd id="eval-iou">—</dd></div>
+            <div><dt>Pixel precision</dt><dd id="eval-precision">—</dd></div>
+            <div><dt>Pixel recall</dt><dd id="eval-recall">—</dd></div>
+            <div><dt>Dice coefficient</dt><dd id="eval-dice">—</dd></div>
+            <div><dt>True positives</dt><dd id="eval-tp">—</dd></div>
+            <div><dt>False positives</dt><dd id="eval-fp">—</dd></div>
+            <div><dt>False negatives</dt><dd id="eval-fn">—</dd></div>
+            <div><dt>True negatives</dt><dd id="eval-tn">—</dd></div>
+            <div><dt>Ground-truth positives</dt><dd id="eval-ground_truth_pixels">—</dd></div>
+            <div><dt>Predicted positives</dt><dd id="eval-predicted_pixels">—</dd></div>
+          </dl>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="Inspection details">
+        <section class="card result-card" aria-labelledby="result-title">
+          <h2 id="result-title">Inspection result</h2>
+          <div id="decision" class="decision">Awaiting inspection</div>
+          <dl class="measurements">
+            <dt>Anomaly score</dt><dd id="score">—</dd>
+            <dt>Image threshold</dt><dd id="image-threshold">—</dd>
+            <dt>Pixel threshold</dt><dd id="pixel-threshold">—</dd>
+            <dt>Abnormal pixels</dt><dd id="mask-pixels">—</dd>
+            <dt>Predicted grid coverage</dt><dd id="mask-area">—</dd>
+          </dl>
+          <p class="panel-note">The image decision and binary mask use separate frozen thresholds. Grid coverage measures predicted pixels. Anomaly scores are uncalibrated.</p>
+          <dl class="identity measurements">
+            <dt>Category</dt><dd id="result-category">—</dd>
+            <dt>Inspected at</dt><dd id="timestamp">—</dd>
+            <dt>Runtime backend</dt><dd id="result-backend">—</dd>
+          </dl>
+        </section>
+        <section class="card quality-card" aria-labelledby="quality-title">
+          <h2 id="quality-title">Experimental quality diagnostics — advisory only</h2>
+          <p id="quality-status" class="quality-status">Disabled</p>
+          <dl id="quality-details" class="measurements" hidden>
+            <dt>Quality score</dt><dd id="quality-score">—</dd>
+            <dt>Advisory threshold</dt><dd id="quality-threshold">—</dd>
+            <dt>Reason codes</dt><dd id="quality-reasons">—</dd>
+          </dl>
+          <dl id="quality-measures" class="measurements quality-measures" hidden></dl>
+          <p class="panel-note">The supervisor flagged 62 of 121 clean historical normal images and is unsuitable for automatic rejection. PatchCore always provides the decision and mask for valid inputs.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section id="performance" class="page-section" aria-labelledby="performance-title">
+    <div class="section-heading"><div><h2 id="performance-title">Runtime performance</h2><p>Measurements from this dashboard session</p></div></div>
+    <div class="stats-grid">
+      <div class="card stat"><span>Latest inspection</span><strong id="latest-latency">—</strong><small>Decode through thresholded output</small></div>
+      <div class="card stat"><span>Rolling median</span><strong id="rolling-median">—</strong><small id="rolling-count">Up to 60 inspections</small></div>
+      <div class="card stat"><span>Rolling p95</span><strong id="rolling-p95">—</strong><small>Complete inspection latency</small></div>
+      <div class="card stat"><span>Observed replay FPS</span><strong id="observed-fps">—</strong><small>Includes pacing, warmup and pauses</small></div>
+    </div>
+    <div class="performance-grid">
+      <section class="card">
+        <h3>Current frame stages</h3>
+        <dl class="measurements">
+          <dt>Source verification</dt><dd id="admission">—</dd>
+          <dt>Image decode</dt><dd id="decode">—</dd>
+          <dt>Input preprocessing</dt><dd id="preprocess">—</dd>
+          <dt>Host → device</dt><dd id="h2d">—</dd>
+          <dt>CUDA model and scoring</dt><dd id="scoring">—</dd>
+          <dt>Common-grid map</dt><dd id="common-map">—</dd>
+          <dt>Host output &amp; thresholding</dt><dd id="output">—</dd>
+          <dt>Render and encode</dt><dd id="render">—</dd>
+          <dt>Full worker time</dt><dd id="worker-time">—</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h3>Processing and transport</h3>
+        <dl class="measurements">
+          <dt>Runtime call (decoded RGB)</dt><dd id="runtime-call">—</dd>
+          <dt>Worker processing rate</dt><dd id="worker-fps">—</dd>
+          <dt>CUDA scoring capacity estimate</dt><dd id="scoring-fps">—</dd>
+          <dt>Status request round trip</dt><dd id="status-http">—</dd>
+          <dt>Status HTTP handler</dt><dd id="handler">—</dd>
+          <dt>Status JSON encoding</dt><dd id="serialize">—</dd>
+          <dt>Browser fetch to paint</dt><dd id="paint-latency">—</dd>
+          <dt>Initialization / warmups</dt><dd id="initialization">—</dd>
+        </dl>
+        <p class="panel-note">Worker rate divides completed frames by active worker time. CUDA capacity is the reciprocal of the scoring stage. Replay FPS uses session wall time.</p>
+      </section>
+      <section class="card">
+        <h3>Loaded model</h3>
+        <dl class="measurements">
+          <dt>Model</dt><dd id="model-name">—</dd>
+          <dt>Device</dt><dd id="device">—</dd>
+          <dt>Precision</dt><dd id="precision">—</dd>
+          <dt>Source resolution</dt><dd id="source-size">—</dd>
+          <dt>Runtime backend</dt><dd id="loaded-backend">—</dd>
+          <dt>Model input</dt><dd id="input-size">—</dd>
+          <dt>Evaluation map</dt><dd id="grid-size">—</dd>
+          <dt>GPU allocated / reserved</dt><dd id="memory">Unavailable</dd>
+          <dt>GPU peaks allocated / reserved</dt><dd id="peak-memory">Unavailable</dd>
+        </dl>
+        <details class="technical-details"><summary>Technical details</summary><dl class="measurements">
+          <dt>Model SHA-256</dt><dd><code id="checkpoint">—</code></dd>
+          <dt>Bank SHA-256</dt><dd><code id="bank">—</code></dd>
+        </dl></details>
+      </section>
+    </div>
+  </section>
+
+  <section id="history" class="page-section" aria-labelledby="history-title">
+    <div class="section-heading"><div><h2 id="history-title">Session history</h2><p>Latest 60 completed inspections in the current session</p></div></div>
+    <div class="card table-card">
+      <table><thead><tr><th scope="col">Frame</th><th scope="col">Sample</th><th scope="col">Decision</th><th scope="col">Score</th><th scope="col">Coverage</th><th scope="col">Inspection</th></tr></thead><tbody id="history-rows"></tbody></table>
+      <p id="history-empty" class="table-empty">No completed inspections yet.</p>
+    </div>
+  </section>
+
+  <section id="evidence" class="page-section" aria-labelledby="evidence-title">
+    <div class="section-heading"><div><h2 id="evidence-title">Model evidence</h2><p>Frozen retrospective evaluation, separate from session measurements</p></div></div>
+    <div class="evidence-grid">
+      <section class="card">
+        <h3>PatchCore 512 · Wide ResNet50-2</h3>
+        <p id="historical-scope" class="panel-note">Loading frozen results</p>
+        <dl class="measurements">
+          <dt>Image AUROC</dt><dd id="hist-image-auroc">—</dd><dt>Image recall</dt><dd id="hist-image-recall">—</dd>
+          <dt>Pixel IoU</dt><dd id="hist-pixel-iou">—</dd><dt>Pixel recall</dt><dd id="hist-pixel-recall">—</dd>
+          <dt>Pixel average precision</dt><dd id="hist-pixel-ap">—</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h3>Historical runtime benchmark</h3>
+        <p id="historical-device" class="panel-note">Loading frozen benchmark</p>
+        <dl class="measurements">
+          <dt>Median latency</dt><dd id="hist-median">—</dd><dt>p95 latency</dt><dd id="hist-p95">—</dd>
+          <dt>Peak CUDA allocated</dt><dd id="hist-allocated">—</dd><dt>Peak CUDA reserved</dt><dd id="hist-reserved">—</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h3>Known limitations</h3>
+        <ul class="limits">
+          <li>The research objective of 0.60 pixel IoU was unmet.</li>
+          <li>Small and weak defects remain challenging. Leather localization can produce substantial false-positive area.</li>
+          <li>Severe acquisition corruption can degrade model output. Quality measurements are advisory.</li>
+          <li>Deployment uses local PyTorch/CUDA. ONNX Runtime and TensorRT are unavailable.</li>
+          <li>Independent production validation is pending. Grid coverage has no physical damage-area calibration.</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+  <footer>MVTec AD · MVTec Software GmbH · Bergmann et al., CVPR 2019 / IJCV 2021 · CC BY-NC-SA 4.0</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+markers = [
+    "requires_artifacts: needs the external operational artifact bundle and dataset (docs/ARTIFACTS.md)",
+    "requires_research_source: needs the research store layout (dataset/ and weights/)",
+    "historical: integrity check of the private research archive; skipped in the public test contract",
+]
+filterwarnings = [
+    "ignore::FutureWarning",
+    "ignore::DeprecationWarning",
+]

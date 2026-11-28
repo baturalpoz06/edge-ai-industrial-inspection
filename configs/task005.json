@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "category": "bottle",
+  "seed": 42,
+  "image_size": 256,
+  "batch_size": 1,
+  "precision": "float32",
+  "device": "cuda:0",
+  "backbone": "wide_resnet50_2",
+  "weights": "Wide_ResNet50_2_Weights.IMAGENET1K_V1",
+  "layers": ["layer2", "layer3"],
+  "num_neighbors": 9,
+  "coreset_sampling_ratio": 0.01,
+  "calibration_fraction": 0.2,
+  "normal_quantile": 0.95,
+  "preprocessing": "PIL RGB; bilinear resize to 256x256; no crop; float32 /255; ImageNet mean/std",
+  "mask_interpolation": "nearest; evaluate at 256x256",
+  "threshold_rule": "higher quantile of calibration normal scores; strict greater-than",
+  "benchmark_warmup": 10,
+  "benchmark_repetitions": 100
+}

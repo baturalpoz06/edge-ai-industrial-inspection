@@ -1,0 +1,378 @@
+{
+  "scope": "Aggregate retrospective evidence. JSON numbers preserve source precision. No images or model artifacts.",
+  "verified_final_system": {
+    "benchmark_020": {
+      "median_ms": 67.44419399998151,
+      "p95_ms": 92.04627024992368,
+      "warm_peak_allocated_bytes": 462489088,
+      "warm_peak_reserved_bytes": 509607936,
+      "frames_per_backend": 200,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+    },
+    "dashboard_021": {
+      "direct_end_to_end_ms": {
+        "median": 66.76076350035146,
+        "p95": 81.76824149955064,
+        "n": 56
+      },
+      "dashboard_inspection_ms": {
+        "median": 78.65860650053946,
+        "p95": 97.6752017495528,
+        "n": 56
+      },
+      "dashboard_worker_ms": {
+        "median": 100.01173050022771,
+        "p95": 116.75735300036649,
+        "n": 56
+      },
+      "dashboard_render_ms": {
+        "median": 15.77394700007062,
+        "p95": 18.52069725009642,
+        "n": 56
+      },
+      "dashboard_replay_fps": {
+        "median": 5.690349602478211,
+        "p95": 7.076266786638637,
+        "n": 8
+      }
+    },
+    "dashboard_grade": {
+      "representative_images_exact": 8,
+      "focused_tests_passed": 43
+    },
+    "reference": {
+      "cohort": {
+        "test": 484,
+        "test_normal": 121,
+        "test_anomaly": 363,
+        "calibration_normal": 210
+      },
+      "category_counts": {
+        "bottle": {
+          "test": 83,
+          "test_normal": 20,
+          "test_anomaly": 63,
+          "calibration_normal": 41
+        },
+        "leather": {
+          "test": 124,
+          "test_normal": 32,
+          "test_anomaly": 92,
+          "calibration_normal": 49
+        },
+        "carpet": {
+          "test": 117,
+          "test_normal": 28,
+          "test_anomaly": 89,
+          "calibration_normal": 56
+        },
+        "screw": {
+          "test": 160,
+          "test_normal": 41,
+          "test_anomaly": 119,
+          "calibration_normal": 64
+        }
+      },
+      "macro_metrics": {
+        "image_auroc": 0.992873966979685,
+        "image_recall": 0.9600840336134454,
+        "pixel_iou": 0.3555665786247288,
+        "pixel_recall": 0.9075075913661483,
+        "pixel_ap": 0.6387541724129201
+      },
+      "thresholds": {
+        "bottle": {
+          "image": 2.1261000633239746,
+          "common": 2.0384364128112793,
+          "native": 2.229179620742798
+        },
+        "leather": {
+          "image": 1.604966163635254,
+          "common": 1.6606014966964722,
+          "native": 1.7106677293777466
+        },
+        "carpet": {
+          "image": 1.8213690519332886,
+          "common": 1.9162551164627075,
+          "native": 1.9644694328308105
+        },
+        "screw": {
+          "image": 2.102442979812622,
+          "common": 2.0036227703094482,
+          "native": 2.145447015762329
+        }
+      },
+      "backend": "pytorch-cuda-reference",
+      "backbone_precision": "fp32",
+      "input_side": 512,
+      "common_grid_side": 256
+    },
+    "advisory": {
+      "calibration_normals_flagged": 9,
+      "calibration_normals": 210,
+      "historical_clean_policy_A": {
+        "images": 484,
+        "source_normals": 121,
+        "source_defective": 363,
+        "accepted": 484,
+        "rejected": 0,
+        "accepted_correctly_detected_defects": 344,
+        "accepted_missed_defects": 19,
+        "accepted_normal_false_alarms": 26,
+        "accepted_correctly_normal": 95,
+        "rejected_defects": 0,
+        "rejected_normals": 0
+      },
+      "historical_clean_policy_B": {
+        "images": 484,
+        "source_normals": 121,
+        "source_defective": 363,
+        "accepted": 368,
+        "rejected": 116,
+        "accepted_correctly_detected_defects": 290,
+        "accepted_missed_defects": 19,
+        "accepted_normal_false_alarms": 12,
+        "accepted_correctly_normal": 47,
+        "rejected_defects": 54,
+        "rejected_normals": 62,
+        "normal_rejection_wilson95": [
+          0.42433347826732926,
+          0.5996970002959564
+        ],
+        "defect_rejection_wilson95": [
+          0.11583829316133773,
+          0.18903853068577323
+        ]
+      },
+      "automatic_rejection": false
+    }
+  },
+  "verified_environment": {
+    "python": "3.12.3",
+    "packages": {
+      "torch": "2.14.1",
+      "torchvision": "0.29.1",
+      "anomalib": "2.7.0",
+      "pillow": "12.3.0",
+      "numpy": "2.2.6",
+      "timm": "1.0.30",
+      "opencv-python-headless": "4.12.0.88",
+      "pytest": "9.1.1"
+    },
+    "pytorch_runtime_build": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "cudnn_version_numeric": 92400,
+    "device": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "research_tables": {
+    "bottle_baselines": {
+      "patchcore": {
+        "image_auroc": 1.0,
+        "pixel_ap": 0.7658784837006145
+      },
+      "padim": {
+        "image_auroc": 0.9984126984126984,
+        "pixel_ap": 0.7400608844350245
+      }
+    },
+    "fifteen_category_ranking": {
+      "patchcore": {
+        "image_auroc": 0.9799506313751308,
+        "pixel_auroc": 0.9805532295431413,
+        "pixel_ap": 0.5948804426745797
+      },
+      "padim": {
+        "image_auroc": 0.9173440079451313,
+        "pixel_auroc": 0.9615130019969464,
+        "pixel_ap": 0.44764076221912225
+      }
+    },
+    "calibration_legacy_case_counts": {
+      "leather": {
+        "false_alarms": 25,
+        "test_normals": 32,
+        "calibration": 49
+      },
+      "carpet": {
+        "false_alarms": 10,
+        "test_normals": 28,
+        "calibration": 56
+      }
+    },
+    "macro_blur_2_fpr_legacy_15": 1.0,
+    "spatial_sigma1": {
+      "calibrated": 0.23228005228873297,
+      "frozen": 0.1915308928191188
+    },
+    "supersimplenet_four_categories": {
+      "image_auroc": 0.8727116154765551,
+      "pixel_ap": 0.39662776796931654,
+      "iou": 0.23003236715650144,
+      "pixel_recall": 0.8182586778886493
+    },
+    "matched_resize_common_grid": {
+      "256": {
+        "iou": 0.20014359832816492,
+        "recall": 0.9102535623661032,
+        "average_precision": 0.5515642690980382
+      },
+      "384": {
+        "iou": 0.28504320840207087,
+        "recall": 0.9204818766942265,
+        "average_precision": 0.6129239499094218
+      },
+      "512": {
+        "iou": 0.3555665786247288,
+        "recall": 0.9075075913661483,
+        "average_precision": 0.6387541724129201
+      }
+    },
+    "selected_512_native_grid": {
+      "iou": 0.39580934309193844,
+      "recall": 0.8479859981771585,
+      "average_precision": 0.6444789818654543
+    },
+    "advanced_localization_common_grid": {
+      "quality": {
+        "iou": 0.38799687207738853,
+        "recall": 0.48717707041726466
+      },
+      "balanced": {
+        "iou": 0.3872101147304087,
+        "recall": 0.55137392636911
+      }
+    },
+    "learned_localization_common_grid": {
+      "normal-learned": {
+        "track": "A",
+        "iou": 0.28960843539116243,
+        "recall": 0.8646454766645972
+      },
+      "transfer": {
+        "track": "B",
+        "iou": 0.3283401053236647,
+        "recall": 0.8672809007004875
+      },
+      "transfer-hybrid": {
+        "track": "B",
+        "iou": 0.2955253952413962,
+        "recall": 0.9634471791945765
+      },
+      "normal-dino": {
+        "track": "A",
+        "iou": 0.1757431112681046,
+        "recall": 0.4661550310197812
+      }
+    },
+    "reference_conditioning_locked": {
+      "A": {
+        "iou": 0.3555665786247288,
+        "recall": 0.9075075913661483
+      },
+      "B": {
+        "iou": 0.3991607714281097,
+        "recall": 0.803385311434468
+      },
+      "C": {
+        "iou": 0.37507894844350964,
+        "recall": 0.6122246363478618
+      }
+    },
+    "reference_conditioning_guarded_frontier": {
+      "A": 0.3610561104130989,
+      "B": 0.3072947240866345,
+      "C": 0.25795757072140124
+    },
+    "reference_independent_optimistic_bounds": {
+      "feasible_lower_iou": 0.38712267688849206,
+      "optimistic_upper_iou": 0.38764881855451333
+    },
+    "task019_corrupted_pixel_iou": {
+      "blur_px2": 0.05314305155089888,
+      "blur_fov2": 0.028752429636650093,
+      "noise_002": 0.12309674327100315,
+      "jpeg_70": 0.174807141879471
+    },
+    "cached_norms_matched_runtime_comparison": {
+      "median": {
+        "speedup": 1.0293390233639976,
+        "reduction_percent": 2.8502779646023986
+      },
+      "p95": {
+        "speedup": 1.100346132951038,
+        "reduction_percent": 9.119506121398173
+      }
+    },
+    "fp16_historical_mask_changes": 806
+  },
+  "trace": {
+    "task005": {
+      "source": "Retained Bottle evaluation",
+      "sha256": "9a99aeac8b61d7a9eb45bf9dcef4899db43d7352bf38cf6acd747c1f8f0c731c"
+    },
+    "task006b": {
+      "source": "outputs/task006b/run/evaluation.json",
+      "sha256": "25f5288d47126c60c502fea40aa0738be4793527a3086f7cafa7582406256af8"
+    },
+    "task007": {
+      "source": "outputs/task007/comparisons/summary.json",
+      "sha256": "385134922001bf8f666c662d9d5d5e831dde79342d54d9ad9ee98f4d1f664082"
+    },
+    "task012": {
+      "source": "outputs/task012/summary.json",
+      "sha256": "3fa07c1ef429f11ae0488dd318bc57afe54e687e128742c70fed4a240214945f"
+    },
+    "task013": {
+      "source": "outputs/task013/summary.json",
+      "sha256": "96aa895764842db3150ddf86ece5c33987a0b86fdebdfd1b1c11900b608a7ba1"
+    },
+    "task014": {
+      "source": "outputs/task014/analysis/summary.json",
+      "sha256": "9a984ac2446a5db8d44a9d4dbf3c849593e98665cf95efde88a2b7608a9bba56"
+    },
+    "task015": {
+      "source": "outputs/task015/analysis/summary.json",
+      "sha256": "4f8fe8035a2d5cd1cfe7395566d86b8f06638bb9202fd55fb35a013c4879f9d1"
+    },
+    "task016": {
+      "source": "outputs/task016/summary.json",
+      "sha256": "a9c818e782325062b3657c5e4a10af53866d2c2243b7dc5d01d2278a5038ecaa"
+    },
+    "task017": {
+      "source": "outputs/task017/analysis/summary.json",
+      "sha256": "e837a7e4f321e66546c1ec28b8e964d179a5e6809e15bfe8acacf6801d212071"
+    },
+    "task018": {
+      "source": "outputs/task018/summary.json",
+      "sha256": "2c9934c450c62dc540b0a30c7992b0f3cfb53c1ec2da450d171516246687237d"
+    },
+    "task019": {
+      "source": "outputs/task019/summary.json",
+      "sha256": "b4fc735dbefdb58097a2a4c0df4bd2da8979c440ea9840d1f6b72d578002eab0"
+    },
+    "task020": {
+      "source": "outputs/task020/summary.json",
+      "sha256": "8e03837bd218f02e6d44ddfe2777e57d3279fda7b3429b3079b001d52311cb1e"
+    },
+    "task021": {
+      "source": "outputs/task021/summary.json",
+      "sha256": "db48e8a92ed2d09b63b48b1bd253f5e95d002b0ed9a02372c0161fc1c31ccad7"
+    },
+    "task004_prerequisites": {
+      "source": "docs/TASK_004_INSTALLATION.md",
+      "sha256": "221c47fc3e1925632a2f68de1501552b022a1a7a716354f63eef5a1427c1061c"
+    },
+    "dataset_counts": {
+      "source": "configs/mvtec_original_counts.json",
+      "sha256": "dd8878d2b7e97c797b1305600702edc7017dbf3752e4ccd8fb9e38296d032220"
+    },
+    "task008": {
+      "source": "docs/TASK_008_CALIBRATION_ROBUSTNESS.md",
+      "sha256": "9cb05f98623063e8a99dee3b738d121b4f90b4955e72d2863bb8b9bfc5bf9cd8"
+    },
+    "task011": {
+      "source": "docs/TASK_011_OVERLAY_DIAGNOSIS.md",
+      "sha256": "d3060d2d571db277d75c167abb98d68fc08cf345c83f4270d332b9ba7909b477"
+    }
+  }
+}

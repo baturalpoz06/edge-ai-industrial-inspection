@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": "Retrospective exploratory synthetic stress test on the already-observed original Task007 test images; no model/threshold selection or independent production validation",
+  "seed": 42,
+  "image_size": 256,
+  "order": "decode RGB -> original PIL bilinear 256x256 no crop -> one uint8 perturbation -> unchanged service float32/ImageNet normalization; service 256-to-256 resize is identity",
+  "conditions": [
+    {"id": "brightness_080", "kind": "brightness", "value": 0.8},
+    {"id": "brightness_120", "kind": "brightness", "value": 1.2},
+    {"id": "blur_1", "kind": "blur", "value": 1.0},
+    {"id": "blur_2", "kind": "blur", "value": 2.0},
+    {"id": "rotate_p5", "kind": "rotation", "value": 5.0},
+    {"id": "rotate_m5", "kind": "rotation", "value": -5.0},
+    {"id": "translate_p4", "kind": "translation", "value": 4.0},
+    {"id": "translate_m4", "kind": "translation", "value": -4.0},
+    {"id": "noise_002", "kind": "noise", "value": 0.02},
+    {"id": "jpeg_70", "kind": "jpeg", "value": 70}
+  ],
+  "photometry": "float32 [0,1] brightness/noise -> clip0..1 -> NumPy rint to uint8; Gaussian noise PCG64 seed=int(SHA256('42:category:condition:path')[:16],16), then clipping/rounding; blur cv2 GaussianBlur kernel auto sigmaX=sigmaY fixed, BORDER_REFLECT_101; JPEG Pillow quality70 subsampling2 optimizeFalse progressiveFalse RGB encode/decode",
+  "geometry": "cv2 warpAffine source-to-destination, RGB INTER_LINEAR BORDER_REFLECT_101; rotations center127.5,127.5, translations horizontal only; GT INTER_NEAREST BORDER_CONSTANT0; validROI from LINEAR warp of float32 ones with CONSTANT0 exactly1; all geometric raster operations share one expanded320x320 canvas with translationoffset32 then crop32:288; expanded NN support minus same crop detects loss independently of rasterization",
+  "eligibility": "All-image source-label image metrics/flip counts are descriptive annotation-conditioned bookkeeping. Separate geometry-eligible image metrics exclude anomalous samples with an empty source256 NN annotation, any expanded-to-crop lost pixels, empty transformed GT, or any GT outside validROI. Photometric annotations remain fixed with clipping/whole-image-collapse flags and unverified visible-label preservation; no clipping-based selection or outcome-based exclusion",
+  "localization": "On eligible samples and validROI only, pooled exact float32 tied-score AUROC/AP; micro IoU/Dice from pooled fixed-threshold TP/FP/FN; macro per-anomalous-image IoU/Dice, null with reasons for empty unions. Matched comparator is saved clean map spatially transported with LINEAR/CONSTANT0 for geometry, against same NN GT/ROI/eligible subset; saved original image scalar never recomputed from map. Native Task007 clean summary remains separate",
+  "areas": "Record full 256x256 positive-pixel count delta vs native clean, plus validROI positive fractions and transported clean mask agreement/centroid shifts; smaller area is not better segmentation",
+  "pixel_histograms": "Persist exact ascending float32 score values with uint32 positive/negative tied counts for both perturbed and matched clean maps; grouped AP and tie-aware AUROC independently reconstructible",
+  "macro": "Equal weight per category within each condition; report defined-category count, no pooling transformed copies as independent samples, no significance claims",
+  "parity": {"normal_per_category": 1, "anomaly_per_category": 1, "selection": "first lexicographically sorted of each source label", "score_atol": 0.00001, "map_atol": 0.00001, "rtol": 0, "barrier": "all15 parity receipts before any perturbed inference"},
+  "warmup": {"calls_per_category_worker": 10, "image": "first original fitting normal, hashes frozen; not held-out clean reevaluation", "timing": "exclude from condition samples"},
+  "diagnostics": {"categories": ["bottle", "leather", "carpet", "cable"], "selection": "first lexicographic normal and first lexicographic anomaly in original test list", "maps": "only these8 images under each10 conditions plus reused clean originals; all other full predicted maps temporary per-condition scratch only"},
+  "resources": {"disk_ceiling_bytes": 8589934592, "disk_free_floor_bytes": 1073741824, "ram_free_floor_bytes": 1073741824, "vram_free_floor_bytes": 1073741824, "worker_processes": 1, "batch_size": 1, "precision": "float32 IEEE", "max_condition_images": 200},
+  "interpretation": "Geometric changes include affine/interpolation/reflected-border policy; validROI cannot remove CNN receptive-field border influence. Photometric visibility unverified. No causal explanation for historical Leather/Carpet failure or production-FPR claim"
+}

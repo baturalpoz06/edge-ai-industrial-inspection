@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "alpha": 0.05,
+  "confidence": 0.95,
+  "seed": 42,
+  "bootstrap_replicates": 10000,
+  "subset_replicates": 1000,
+  "subset_fractions": [0.25, 0.5, 0.75, 1.0],
+  "nested_replicates": 1000,
+  "outer_assessment_fraction": 0.2,
+  "inner_construction_fractions": [0.5, 0.75, 1.0],
+  "extreme_replacement_iqr_multipliers": [1.0, 3.0],
+  "category_scope": "all15 calibration sets; Leather and Carpet emphasized",
+  "comparison": "strict score > threshold",
+  "bootstrap_interval": "percentile2.5/97.5 of10000 ordinary size-n bootstrap draws, higher empirical quantile; descriptive conditional resampling, not a production confidence guarantee",
+  "subsets": "1000 independent within-category random permutations; each fraction uses max(2,floor(f*n)) construction normals; complement assesses only internal false alarms when nonempty",
+  "nested": "1000 outer permutations; last max(2,floor(.2*n)) normals assess, remaining pool constructs prespecified nested fractions; no variant is selected",
+  "stream_derivation": "NumPy PCG64; seed=int(SHA256('42:category:component')[:16],16)",
+  "finite_sample_methods": ["empirical higher95quantile", "split conformal ceil((n+1)*.95) with +infinity sentinel", "smallest observed order statistic whose one-sided95percent tail bound is <=.05; unavailable when none exists"],
+  "descriptive_test_policy": "read only existing evaluation summary JSON after all calibration-only category analyses are sealed; never read original held-out scores/maps/masks for threshold construction or assess alternative thresholds on them",
+  "prospective_example": {"fpr_target": 0.05, "minimum_recall": 0.95, "family_error": 0.05, "category_count": 15, "endpoints_per_category": 2, "new_calibration_normals_per_category": 200, "new_acceptance_normals_per_category": 200, "new_acceptance_anomalies_per_category": 200, "status": "proposed requirements and sample budgets, no fresh data or acceptance run"},
+  "selection_policy": "report every prespecified variant; no winning variant, replacement threshold, model change, or original-test tuning"
+}

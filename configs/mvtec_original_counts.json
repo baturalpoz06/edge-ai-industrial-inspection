@@ -1,0 +1,22 @@
+{
+  "source": "https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/05_research_teaching/datasets/mvtec_ad.pdf",
+  "source_location": "CVPR 2019 paper, Table 1, PDF page 4",
+  "columns": ["train_normal", "test_normal", "test_anomalous", "image_side_length"],
+  "categories": {
+    "carpet": [280, 28, 89, 1024],
+    "grid": [264, 21, 57, 1024],
+    "leather": [245, 32, 92, 1024],
+    "tile": [230, 33, 84, 840],
+    "wood": [247, 19, 60, 1024],
+    "bottle": [209, 20, 63, 900],
+    "cable": [224, 58, 92, 1024],
+    "capsule": [219, 23, 109, 1000],
+    "hazelnut": [391, 40, 70, 1024],
+    "metal_nut": [220, 22, 93, 700],
+    "pill": [267, 26, 141, 800],
+    "screw": [320, 41, 119, 1024],
+    "toothbrush": [60, 12, 30, 1024],
+    "transistor": [213, 60, 40, 1024],
+    "zipper": [240, 32, 119, 1024]
+  }
+}
