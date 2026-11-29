@@ -20,6 +20,12 @@ examined repeatedly during research. It is not an independent prospective
 validation. The median
 end-to-end latency is **67.4 ms** on an RTX 4050 Laptop GPU.
 
+**▶ Interactive dashboard demo: <https://baturalpoz06.github.io/edge-ai-industrial-inspection/>** — a recorded
+inspection demo that runs in the browser with no installation. It replays genuine frozen-model outputs (scores,
+heatmaps, masks, evaluation metrics and recorded CUDA telemetry) for 32 MVTec AD samples across the four categories.
+It performs no live inference. Live CUDA inference and image upload are available in the
+[local dashboard](docs/DASHBOARD.md). Demo images are MVTec AD material used under CC BY-NC-SA 4.0.
+
 [Architecture](docs/ARCHITECTURE.md) · [Technical report](docs/PROJECT_TECHNICAL_REPORT.md) · [Exact results](docs/PROJECT_RESULTS.json) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Dashboard](docs/DASHBOARD.md)
 
 ## Key results
