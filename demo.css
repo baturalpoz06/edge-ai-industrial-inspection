@@ -1,0 +1,10 @@
+/* Recorded-demo additions; the dashboard stylesheet (style.css) is unchanged. */
+.demo-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:18px; border-color:#2e6b5f; }
+.demo-banner h1 { margin:0 0 6px; font-size:20px; }
+.demo-banner p { margin:4px 0; max-width:860px; }
+.demo-links { display:flex; flex-wrap:wrap; gap:8px; }
+.demo-links a { padding:6px 10px; border:1px solid var(--border); border-radius:6px; color:var(--text); text-decoration:none; font-size:12px; white-space:nowrap; }
+.demo-links a:hover, .demo-links a:focus-visible { border-color:var(--accent); }
+.demo-status { font-weight:600; }
+footer a { color:inherit; }
+@media (max-width:730px) { .demo-banner h1 { font-size:18px; } }
